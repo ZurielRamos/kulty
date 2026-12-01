@@ -102,9 +102,9 @@ export function ProductsPage() {
           {/* Batch progress indicator */}
           {batch && (batch.status === 'processing' || batch.status === 'pending') && (
             <div className="relative group">
-              <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-xl">
-                <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm text-blue-700 font-medium">
+              <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-xl">
+                <div className="w-4 h-4 border-2 border-gray-900 border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm text-gray-900 font-medium">
                   {batch.processed}/{batch.total}
                 </span>
               </div>
@@ -118,7 +118,7 @@ export function ProductsPage() {
                 </div>
                 <div className="mt-2 w-full bg-gray-200 rounded-full h-1.5">
                   <div
-                    className="bg-blue-500 h-1.5 rounded-full transition-all"
+                    className="bg-gray-1000 h-1.5 rounded-full transition-all"
                     style={{ width: `${(batch.processed / batch.total) * 100}%` }}
                   />
                 </div>
@@ -143,7 +143,7 @@ export function ProductsPage() {
 
           <button
             onClick={() => setShowUploadModal(true)}
-            className="px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 transition-colors"
+            className="px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-colors"
           >
             + Nuevo producto
           </button>
@@ -168,7 +168,7 @@ export function ProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            className="w-full pl-10 pr-4 py-3 bg-white rounded-xl border-0 shadow-sm focus:ring-2 focus:ring-orange-300 outline-none"
+            className="w-full pl-10 pr-4 py-3 bg-white rounded-xl border-0 shadow-sm focus:ring-2 focus:ring-gray-300 outline-none"
           />
         </div>
       </div>
@@ -179,8 +179,8 @@ export function ProductsPage() {
           onClick={() => setSelectedCategory(null)}
           className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
             !selectedCategory
-              ? 'bg-orange-500 text-white'
-              : 'bg-white text-gray-600 hover:bg-orange-50'
+              ? 'bg-gray-900 text-white'
+              : 'bg-white text-gray-600 hover:bg-gray-100'
           }`}
         >
           Todos
@@ -191,8 +191,8 @@ export function ProductsPage() {
             onClick={() => setSelectedCategory(cat)}
             className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap capitalize transition-colors ${
               selectedCategory === cat
-                ? 'bg-orange-500 text-white'
-                : 'bg-white text-gray-600 hover:bg-orange-50'
+                ? 'bg-gray-900 text-white'
+                : 'bg-white text-gray-600 hover:bg-gray-100'
             }`}
           >
             {cat}
@@ -203,7 +203,7 @@ export function ProductsPage() {
       {/* Products grid */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-gray-900 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : products.length === 0 ? (
         <div className="text-center py-12 text-gray-400">
@@ -218,7 +218,7 @@ export function ProductsPage() {
             {products.map((product) => (
               <div
                 key={product.id}
-                className="bg-white rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer border-2 border-transparent hover:border-orange-300"
+                className="bg-white rounded-2xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer border-2 border-transparent hover:border-gray-300"
               >
                 <div className="aspect-[4/5] rounded-xl overflow-hidden bg-gray-100 mb-3">
                   <img
@@ -231,7 +231,7 @@ export function ProductsPage() {
                   {product.title}
                 </h3>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs px-2 py-0.5 bg-orange-50 text-orange-600 rounded-full capitalize">
+                  <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-900 rounded-full capitalize">
                     {product.category}
                   </span>
                   <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full capitalize">

@@ -10,14 +10,6 @@ interface SettingsGroup {
 
 const SETTINGS_GROUPS: SettingsGroup[] = [
   {
-    title: 'Tienda',
-    key: 'store',
-    description: 'Configuración general de la tienda',
-    fields: [
-      { key: 'STORE_LOGO', label: 'URL del Logo' },
-    ],
-  },
-  {
     title: 'OpenRouter',
     key: 'openrouter',
     description: 'API para análisis de imágenes y generación de embeddings',
@@ -31,8 +23,8 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     description: 'Almacenamiento de imágenes',
     fields: [
       { key: 'CLOUDINARY_CLOUD_NAME', label: 'Cloud Name' },
-      { key: 'CLOUDINARY_UPLOAD_PRESET', label: 'Upload Preset' },
       { key: 'CLOUDINARY_API_KEY', label: 'API Key' },
+      { key: 'CLOUDINARY_API_SECRET', label: 'API Secret', type: 'password' },
     ],
   },
   {
@@ -134,7 +126,7 @@ export function SettingsPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-gray-900 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -146,7 +138,7 @@ export function SettingsPage() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors"
+          className="px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
         >
           {saving ? 'Guardando...' : 'Guardar cambios'}
         </button>
@@ -170,7 +162,7 @@ export function SettingsPage() {
             <div className="flex items-center gap-2">
               <h2 className="font-semibold text-gray-800">{group.title}</h2>
               {group.key === 'sudomock' && settings['SUDOMOCK_PLAN'] && (
-                <span className="text-xs px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full font-medium capitalize">
+                <span className="text-xs px-2 py-0.5 bg-gray-200 text-gray-900 rounded-full font-medium capitalize">
                   {settings['SUDOMOCK_PLAN']}
                 </span>
               )}
@@ -193,7 +185,7 @@ export function SettingsPage() {
                       value={settings[field.key] || ''}
                       onChange={(e) => handleChange(field.key, e.target.value)}
                       placeholder={field.key}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none font-mono text-sm pr-10"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none font-mono text-sm pr-10"
                     />
                     {field.type === 'password' && (
                       <button

@@ -2,12 +2,8 @@ import {
   Controller,
   Get,
   Put,
-  Post,
   Body,
-  UseInterceptors,
-  UploadedFile,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { StoreService } from './store.service';
 
 @Controller('store')
@@ -31,11 +27,5 @@ export class StoreController {
     },
   ) {
     return this.storeService.update(body);
-  }
-
-  @Post('logo')
-  @UseInterceptors(FileInterceptor('file'))
-  uploadLogo(@UploadedFile() file: Express.Multer.File) {
-    return this.storeService.uploadLogo(file.buffer);
   }
 }

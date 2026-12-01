@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import logoArteka from '../assets/logo-arteka.svg';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -23,13 +24,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#fef6f0] via-[#fdf2f8] to-[#f0f4ff] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 bg-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <span className="text-white text-2xl font-bold">K</span>
-          </div>
-          <h1 className="text-2xl font-bold text-gray-800">Kulty Shop</h1>
+          <img src={logoArteka} alt="Arteka" className="h-16 mx-auto mb-4" />
           <p className="text-gray-400 text-sm mt-1">Inicia sesión para continuar</p>
         </div>
 
@@ -48,7 +46,7 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@email.com"
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
                 required
                 autoFocus
               />
@@ -61,7 +59,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
                 required
               />
             </div>
@@ -69,7 +67,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors"
+              className="w-full py-2.5 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
             >
               {isLoading ? 'Ingresando...' : 'Iniciar sesión'}
             </button>

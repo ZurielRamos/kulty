@@ -55,7 +55,7 @@ export function UsersPage() {
         <h1 className="text-2xl font-bold text-gray-800">Usuarios</h1>
         <button
           onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 transition-colors"
+          className="px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-colors"
         >
           + Nuevo usuario
         </button>
@@ -63,7 +63,7 @@ export function UsersPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-gray-900 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : users.length === 0 ? (
         <div className="text-center py-12 text-gray-400">No hay usuarios</div>
@@ -73,7 +73,7 @@ export function UsersPage() {
             <div
               key={user.id}
               onClick={() => setEditingUser(user)}
-              className="flex items-center gap-4 px-5 py-4 hover:bg-orange-50 cursor-pointer border-b border-gray-100 last:border-0 transition-colors"
+              className="flex items-center gap-4 px-5 py-4 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-0 transition-colors"
             >
               <img
                 src={user.avatar}
@@ -189,7 +189,7 @@ function UserModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Juan Pérez"
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
               required
             />
           </div>
@@ -201,7 +201,7 @@ function UserModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="juan@ejemplo.com"
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
               required
             />
           </div>
@@ -215,7 +215,7 @@ function UserModal({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
               required={!isEditing}
               minLength={6}
             />
@@ -231,8 +231,8 @@ function UserModal({
                   onClick={() => setRole(r)}
                   className={`flex-1 px-3 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${
                     role === r
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-orange-50'
+                      ? 'bg-gray-900 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {r}
@@ -245,7 +245,7 @@ function UserModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="flex-1 px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors"
+              className="flex-1 px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Crear usuario'}
             </button>

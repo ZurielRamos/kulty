@@ -94,7 +94,7 @@ export function ImageCropper({ onUpload, isProcessing }: ImageCropperProps) {
       {!imageSrc ? (
         <div
           ref={(el) => el?.focus()}
-          className="border-2 border-dashed border-gray-400 rounded-lg p-16 text-center text-gray-500 cursor-pointer focus:border-blue-500 focus:outline-none"
+          className="border-2 border-dashed border-gray-400 rounded-lg p-16 text-center text-gray-500 cursor-pointer focus:border-gray-900 focus:outline-none"
           tabIndex={0}
           onPaste={handlePaste}
         >
@@ -110,7 +110,7 @@ export function ImageCropper({ onUpload, isProcessing }: ImageCropperProps) {
               onClick={() => handleOrientationChange('vertical')}
               className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
                 orientation === 'vertical'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-gray-900 text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
               }`}
             >
@@ -120,7 +120,7 @@ export function ImageCropper({ onUpload, isProcessing }: ImageCropperProps) {
               onClick={() => handleOrientationChange('horizontal')}
               className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
                 orientation === 'horizontal'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-gray-900 text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
               }`}
             >
@@ -144,7 +144,7 @@ export function ImageCropper({ onUpload, isProcessing }: ImageCropperProps) {
             <button
               onClick={handleUpload}
               disabled={isProcessing}
-              className="px-6 py-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="px-6 py-2 bg-gray-900 text-white rounded font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
             >
               {isProcessing ? 'Procesando...' : 'Subir'}
             </button>
