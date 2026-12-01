@@ -64,6 +64,7 @@ export class MockupService {
           file: sudomockUrl,
           upload_preset: this.settings.get('CLOUDINARY_UPLOAD_PRESET'),
           api_key: this.settings.get('CLOUDINARY_API_KEY'),
+          folder: 'arteka/mockups',
         }),
       },
     );
