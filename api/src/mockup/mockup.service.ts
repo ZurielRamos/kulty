@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SettingsService } from '../settings/settings.service';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 
 interface MockupTemplate {
   mockupUuid: string;
@@ -10,7 +11,10 @@ interface MockupTemplate {
 export class MockupService {
   private readonly logger = new Logger(MockupService.name);
 
-  constructor(private readonly settings: SettingsService) {}
+  constructor(
+    private readonly settings: SettingsService,
+    private readonly cloudinary: CloudinaryService,
+  ) {}
 
   async generateMockup(
     artImageUrl: string,
@@ -54,28 +58,6 @@ export class MockupService {
     const sudomockUrl = data.data.print_files[0].export_path;
 
     // 2. Subir a Cloudinary para almacenamiento permanente
-    const cloudName = this.settings.get('CLOUDINARY_CLOUD_NAME');
-    const uploadResponse = await fetch(
-      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          file: sudomockUrl,
-          upload_preset: this.settings.get('CLOUDINARY_UPLOAD_PRESET'),
-          api_key: this.settings.get('CLOUDINARY_API_KEY'),
-          folder: 'arteka/mockups',
-        }),
-      },
-    );
-
-    if (!uploadResponse.ok) {
-      const error = await uploadResponse.json().catch(() => null);
-      this.logger.error(`Cloudinary error: ${JSON.stringify(error)}`);
-      throw new Error('Error al subir mockup a Cloudinary');
-    }
-
-    const uploadData = await uploadResponse.json();
-    return uploadData.secure_url;
+    return this.cloudinary.upload(sudomockUrl, 'mockups');
   }
 }

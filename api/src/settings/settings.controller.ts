@@ -11,8 +11,8 @@ export class SettingsController implements OnModuleInit {
       const defaults: Record<string, string> = {
         OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || '',
         CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || '',
-        CLOUDINARY_UPLOAD_PRESET: process.env.CLOUDINARY_UPLOAD_PRESET || '',
         CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
+        CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
         SUDOMOCK_API_KEY: process.env.SUDOMOCK_API_KEY || '',
       };
       await this.settingsService.setMany(defaults);

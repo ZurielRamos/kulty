@@ -9,7 +9,7 @@ import { Style } from './enums/style.enum';
 import { EmbeddingService } from './embedding.service';
 import { VectorSearchService } from './vector-search.service';
 import { ImageAnalysisService } from './image-analysis.service';
-import { CloudinaryService } from './cloudinary.service';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { MockupService } from '../mockup/mockup.service';
 import { MockupsService } from '../mockups/mockups.service';
 import { SettingsService } from '../settings/settings.service';
@@ -44,7 +44,7 @@ export class ProductsService {
     const mockup = mockups[Math.floor(Math.random() * mockups.length)];
 
     // 2. Subir arte a Cloudinary
-    const artImageUrl = await this.cloudinaryService.uploadBuffer(imageBuffer);
+    const artImageUrl = await this.cloudinaryService.uploadBuffer(imageBuffer, 'arts');
 
     // 3. Generar mockup (Sudomock + subir resultado a Cloudinary)
     const mockupImageUrl = await this.mockupService.generateMockup(
