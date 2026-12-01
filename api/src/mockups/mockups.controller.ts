@@ -23,7 +23,8 @@ class CreateMockupDto {
   type: MockupType;
 
   @IsIn(['baja', 'media', 'alta'])
-  quality: MockupQuality;
+  @IsOptional()
+  quality?: MockupQuality;
 
   @IsString()
   mockupUuid: string;

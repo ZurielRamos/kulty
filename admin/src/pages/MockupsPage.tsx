@@ -5,7 +5,6 @@ interface MockupItem {
   id: number;
   title: string;
   type: 'vertical' | 'horizontal' | 'cuadrado';
-  quality: 'baja' | 'media' | 'alta';
   mockupUuid: string;
   smartObjectUuid: string;
   previewUrl: string;
@@ -48,7 +47,7 @@ export function MockupsPage() {
         <h1 className="text-2xl font-bold text-gray-800">Mockups</h1>
         <button
           onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 transition-colors"
+          className="px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-colors"
         >
           + Nuevo mockup
         </button>
@@ -56,7 +55,7 @@ export function MockupsPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-gray-900 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : mockups.length === 0 ? (
         <div className="text-center py-12 text-gray-400">
@@ -137,7 +136,6 @@ function CreateMockupModal({
 }) {
   const [title, setTitle] = useState('');
   const [type, setType] = useState<'vertical' | 'horizontal' | 'cuadrado'>('vertical');
-  const [quality, setQuality] = useState<'baja' | 'media' | 'alta'>('baja');
   const [mockupUuid, setMockupUuid] = useState('');
   const [smartObjectUuid, setSmartObjectUuid] = useState('');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -206,7 +204,7 @@ function CreateMockupModal({
       const res = await fetch(`${config.apiUrl}/api/mockups`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, type, quality, mockupUuid, smartObjectUuid, previewUrl: '' }),
+        body: JSON.stringify({ title, type, mockupUuid, smartObjectUuid, previewUrl: '' }),
       });
 
       if (!res.ok) {
@@ -251,7 +249,7 @@ function CreateMockupModal({
             <div
               onPaste={handlePaste}
               tabIndex={0}
-              className="w-16 h-20 rounded-xl border-2 border-dashed border-gray-300 flex-shrink-0 flex items-center justify-center overflow-hidden cursor-pointer focus:border-orange-400 focus:outline-none"
+              className="w-16 h-20 rounded-xl border-2 border-dashed border-gray-300 flex-shrink-0 flex items-center justify-center overflow-hidden cursor-pointer focus:border-gray-400 focus:outline-none"
             >
               {previewImage ? (
                 <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
@@ -270,7 +268,7 @@ function CreateMockupModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ej: Canvas en pared blanca"
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
                 required
               />
             </div>
@@ -288,8 +286,8 @@ function CreateMockupModal({
                   onClick={() => setType(t)}
                   className={`flex-1 px-3 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${
                     type === t
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-orange-50'
+                      ? 'bg-gray-900 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {t}
@@ -298,27 +296,6 @@ function CreateMockupModal({
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Calidad
-            </label>
-            <div className="flex gap-2">
-              {(['baja', 'media', 'alta'] as const).map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => setQuality(q)}
-                  className={`flex-1 px-3 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${
-                    quality === q
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-orange-50'
-                  }`}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -327,7 +304,7 @@ function CreateMockupModal({
             <textarea
               placeholder="Pega aquí el código curl de Sudomock..."
               rows={4}
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none font-mono text-xs resize-none"
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none font-mono text-xs resize-none"
               onChange={(e) => {
                 const text = e.target.value;
                 // Extraer mockup_uuid
@@ -340,8 +317,8 @@ function CreateMockupModal({
             />
             {(mockupUuid || smartObjectUuid) && (
               <div className="mt-2 text-xs text-gray-500 space-y-1">
-                {mockupUuid && <p>Mockup: <span className="font-mono text-orange-600">{mockupUuid}</span></p>}
-                {smartObjectUuid && <p>Smart Object: <span className="font-mono text-orange-600">{smartObjectUuid}</span></p>}
+                {mockupUuid && <p>Mockup: <span className="font-mono text-gray-900">{mockupUuid}</span></p>}
+                {smartObjectUuid && <p>Smart Object: <span className="font-mono text-gray-900">{smartObjectUuid}</span></p>}
               </div>
             )}
           </div>
@@ -350,7 +327,7 @@ function CreateMockupModal({
             <button
               type="submit"
               disabled={isUploading || !title || !mockupUuid || !smartObjectUuid}
-              className="flex-1 px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors"
+              className="flex-1 px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
             >
               {isUploading ? 'Guardando...' : 'Crear mockup'}
             </button>
@@ -380,7 +357,6 @@ function EditMockupModal({
 }) {
   const [title, setTitle] = useState(mockup.title);
   const [type, setType] = useState(mockup.type);
-  const [quality, setQuality] = useState(mockup.quality || 'baja');
   const [mockupUuid, setMockupUuid] = useState(mockup.mockupUuid);
   const [smartObjectUuid, setSmartObjectUuid] = useState(mockup.smartObjectUuid);
   const [previewImage, setPreviewImage] = useState<string | null>(mockup.previewUrl || null);
@@ -443,7 +419,7 @@ function EditMockupModal({
       const res = await fetch(`${config.apiUrl}/api/mockups/${mockup.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, type, quality, mockupUuid, smartObjectUuid, previewUrl: mockup.previewUrl || '' }),
+        body: JSON.stringify({ title, type, mockupUuid, smartObjectUuid, previewUrl: mockup.previewUrl || '' }),
       });
 
       if (!res.ok) {
@@ -485,7 +461,7 @@ function EditMockupModal({
             <div
               onPaste={handlePaste}
               tabIndex={0}
-              className="w-16 h-20 rounded-xl border-2 border-dashed border-gray-300 flex-shrink-0 flex items-center justify-center overflow-hidden cursor-pointer focus:border-orange-400 focus:outline-none"
+              className="w-16 h-20 rounded-xl border-2 border-dashed border-gray-300 flex-shrink-0 flex items-center justify-center overflow-hidden cursor-pointer focus:border-gray-400 focus:outline-none"
             >
               {previewImage ? (
                 <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
@@ -500,7 +476,7 @@ function EditMockupModal({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none"
                 required
               />
             </div>
@@ -516,8 +492,8 @@ function EditMockupModal({
                   onClick={() => setType(t)}
                   className={`flex-1 px-3 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${
                     type === t
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-orange-50'
+                      ? 'bg-gray-900 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {t}
@@ -526,25 +502,6 @@ function EditMockupModal({
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Calidad</label>
-            <div className="flex gap-2">
-              {(['baja', 'media', 'alta'] as const).map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => setQuality(q)}
-                  className={`flex-1 px-3 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${
-                    quality === q
-                      ? 'bg-orange-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-orange-50'
-                  }`}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Mockup UUID</label>
@@ -552,7 +509,7 @@ function EditMockupModal({
               type="text"
               value={mockupUuid}
               onChange={(e) => setMockupUuid(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none font-mono text-sm"
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none font-mono text-sm"
               required
             />
           </div>
@@ -563,7 +520,7 @@ function EditMockupModal({
               type="text"
               value={smartObjectUuid}
               onChange={(e) => setSmartObjectUuid(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-300 outline-none font-mono text-sm"
+              className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-300 outline-none font-mono text-sm"
               required
             />
           </div>
@@ -572,7 +529,7 @@ function EditMockupModal({
             <button
               type="submit"
               disabled={isSaving}
-              className="flex-1 px-4 py-2 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 disabled:opacity-50 transition-colors"
+              className="flex-1 px-4 py-2 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Guardando...' : 'Guardar cambios'}
             </button>
