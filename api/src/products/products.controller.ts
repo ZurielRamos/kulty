@@ -93,6 +93,17 @@ export class ProductsController {
     return this.productsService.getFilters();
   }
 
+  // Productos que no aparecen en la búsqueda (sin embedding)
+  @Get('search-health')
+  searchHealth() {
+    return this.productsService.searchHealth();
+  }
+
+  @Post(':id/regenerate-embedding')
+  regenerateEmbedding(@Param('id', ParseIntPipe) id: number) {
+    return this.productsService.regenerateEmbedding(id);
+  }
+
   @Post('regenerate-embeddings')
   regenerateEmbeddings() {
     return this.productsService.regenerateEmbeddings();

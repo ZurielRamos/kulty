@@ -8,6 +8,7 @@ import { Category } from './enums/category.enum';
 import { Style } from './enums/style.enum';
 import { EmbeddingService } from './embedding.service';
 import { VectorSearchService } from './vector-search.service';
+import { SearchService } from './search.service';
 import { ImageAnalysisService } from './image-analysis.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { MockupService } from '../mockup/mockup.service';
@@ -22,6 +23,7 @@ export class ProductsService {
     private readonly dataSource: DataSource,
     private readonly embeddingService: EmbeddingService,
     private readonly vectorSearchService: VectorSearchService,
+    private readonly searchService: SearchService,
     private readonly imageAnalysisService: ImageAnalysisService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly mockupService: MockupService,
@@ -70,6 +72,8 @@ export class ProductsService {
       mockupId: mockup.id,
     });
     const saved = await this.productRepo.save(product);
+    await this.vectorSearchService.upsertSearchDoc(saved.id);
+    this.searchService.clearCaches();
 
     // 6. Generar y almacenar embedding (no bloquea si falla)
     try {
@@ -89,10 +93,10 @@ export class ProductsService {
     const embeddingText = this.embeddingService.buildProductText(dto);
     const product = this.productRepo.create({ ...dto, embeddingText });
     const saved = await this.productRepo.save(product);
-
+    await this.vectorSearchService.upsertSearchDoc(saved.id);
+    this.searchService.clearCaches();
     const embedding = await this.embeddingService.generateEmbedding(embeddingText);
     await this.vectorSearchService.upsertEmbedding(saved.id, embedding);
-
     return saved;
   }
 
@@ -170,51 +174,23 @@ export class ProductsService {
         await this.embeddingService.generateEmbedding(embeddingText);
       await this.vectorSearchService.upsertEmbedding(id, embedding);
     }
-
+    await this.vectorSearchService.upsertSearchDoc(id);
+    this.searchService.clearCaches();
     return this.findOne(id);
   }
 
   async remove(id: number): Promise<void> {
     await this.findOne(id);
     await this.vectorSearchService.deleteEmbedding(id);
+    await this.vectorSearchService.deleteSearchDoc(id);
+    this.searchService.clearCaches();
     await this.productRepo.delete(id);
   }
 
-  private embeddingCache = new Map<string, { embedding: number[]; timestamp: number }>();
-
+  /** Compatibilidad con GET /api/products/search (devuelve solo la lista). Usa la búsqueda híbrida. */
   async semanticSearch(query: string, limit = 10, offset = 0): Promise<Product[]> {
-    // Cachear embedding por 5 minutos para permitir paginación sin regenerar
-    const cacheKey = query.trim().toLowerCase();
-    let queryEmbedding: number[];
-
-    const cached = this.embeddingCache.get(cacheKey);
-    if (cached && Date.now() - cached.timestamp < 300_000) {
-      queryEmbedding = cached.embedding;
-    } else {
-      queryEmbedding = await this.embeddingService.generateEmbedding(query);
-      this.embeddingCache.set(cacheKey, { embedding: queryEmbedding, timestamp: Date.now() });
-      // Limpiar cache viejo
-      if (this.embeddingCache.size > 100) {
-        const oldest = [...this.embeddingCache.entries()].sort((a, b) => a[1].timestamp - b[1].timestamp)[0];
-        if (oldest) this.embeddingCache.delete(oldest[0]);
-      }
-    }
-
-    const productIds = await this.vectorSearchService.searchSimilar(
-      queryEmbedding,
-      limit,
-      offset,
-    );
-
-    if (productIds.length === 0) return [];
-
-    const products = await this.productRepo.find({
-      where: { id: In(productIds), isActive: true },
-    });
-
-    return productIds
-      .map((id) => products.find((p) => p.id === id))
-      .filter((p): p is Product => !!p);
+    const { data } = await this.searchService.search(query, Number(limit) || 10, Number(offset) || 0);
+    return data;
   }
 
   async findSimilar(productId: number, limit = 10, offset = 0): Promise<Product[]> {
@@ -255,6 +231,24 @@ export class ProductsService {
     return { categories, styles };
   }
 
+  /** Productos activos que no aparecen en la búsqueda semántica (sin embedding). */
+  async searchHealth() {
+    const missing = await this.vectorSearchService.findMissingEmbeddings();
+    return { missingEmbeddings: missing, total: missing.length };
+  }
+
+  /** Regenera el embedding y el documento de búsqueda de un producto. */
+  async regenerateEmbedding(id: number): Promise<{ ok: true }> {
+    const product = await this.findOne(id);
+    const embeddingText = product.embeddingText || this.embeddingService.buildProductText(product);
+    if (!product.embeddingText) await this.productRepo.update(id, { embeddingText });
+    const embedding = await this.embeddingService.generateEmbedding(embeddingText);
+    await this.vectorSearchService.upsertEmbedding(id, embedding);
+    await this.vectorSearchService.upsertSearchDoc(id);
+    this.searchService.clearCaches();
+    return { ok: true };
+  }
+
   getFilters() {
     return {
       categories: Object.values(Category),
@@ -288,25 +282,19 @@ export class ProductsService {
    * Regenera embeddings para productos que no lo tienen
    */
   async regenerateEmbeddings() {
-    const products = await this.dataSource.query(
-      `SELECT id, "embeddingText" FROM products
-       WHERE "embeddingText" IS NOT NULL AND "embeddingText" != ''
-       AND id NOT IN (SELECT product_id FROM product_embeddings)`,
-    );
-
+    const missing = await this.vectorSearchService.findMissingEmbeddings();
     let success = 0;
     let failed = 0;
-
-    for (const product of products) {
+    for (const { id } of missing) {
       try {
-        const embedding = await this.embeddingService.generateEmbedding(product.embeddingText);
-        await this.vectorSearchService.upsertEmbedding(product.id, embedding);
+        await this.regenerateEmbedding(id);
         success++;
       } catch {
         failed++;
       }
     }
-
-    return { total: products.length, success, failed };
+    await this.vectorSearchService.refreshStaleSearchDocs();
+    return { total: missing.length, success, failed };
   }
+
 }
