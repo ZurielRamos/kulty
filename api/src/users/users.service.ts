@@ -1,15 +1,45 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  Logger,
+  OnApplicationBootstrap,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User, UserRole } from './users.entity';
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
   ) {}
+
+  /** Crea el admin inicial si no hay usuarios, con ADMIN_EMAIL y ADMIN_PASSWORD del entorno. */
+  async onApplicationBootstrap() {
+    if ((await this.userRepo.count()) > 0) return;
+
+    const email = process.env.ADMIN_EMAIL;
+    const password = process.env.ADMIN_PASSWORD;
+    if (!email || !password) {
+      this.logger.warn(
+        'No hay usuarios y faltan ADMIN_EMAIL / ADMIN_PASSWORD; no se creó el admin inicial',
+      );
+      return;
+    }
+
+    await this.create({
+      name: process.env.ADMIN_NAME || 'Admin',
+      email,
+      password,
+      role: 'admin',
+    });
+    this.logger.log(`Usuario admin inicial creado: ${email}`);
+  }
 
   async findAll(): Promise<Omit<User, 'password'>[]> {
     const users = await this.userRepo.find({
