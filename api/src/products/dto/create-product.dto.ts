@@ -17,6 +17,9 @@ export class CreateProductDto {
   @IsString()
   @IsOptional()
   description?: string;
+  @IsString()
+  @IsOptional()
+  altText?: string;
 
   @IsEnum(Category)
   category: Category;

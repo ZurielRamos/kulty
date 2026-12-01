@@ -60,6 +60,7 @@ export class ProductsService {
     const product = this.productRepo.create({
       title: analysis.title,
       description: analysis.description,
+      altText: analysis.altText,
       category: analysis.category,
       style: analysis.style,
       orientation,
@@ -237,6 +238,21 @@ export class ProductsService {
     return filteredIds
       .map((id) => products.find((p) => p.id === id))
       .filter((p): p is Product => !!p);
+  }
+
+  async getFacets(): Promise<{ categories: Record<string, number>; styles: Record<string, number> }> {
+    const count = async (column: 'category' | 'style') => {
+      const rows: { value: string; count: string }[] = await this.productRepo
+        .createQueryBuilder('p')
+        .select(`p.${column}`, 'value')
+        .addSelect('COUNT(*)', 'count')
+        .where('p.isActive = :active', { active: true })
+        .groupBy(`p.${column}`)
+        .getRawMany();
+      return Object.fromEntries(rows.map((r) => [r.value, Number(r.count)]));
+    };
+    const [categories, styles] = await Promise.all([count('category'), count('style')]);
+    return { categories, styles };
   }
 
   getFilters() {

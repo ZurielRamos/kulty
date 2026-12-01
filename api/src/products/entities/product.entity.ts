@@ -20,6 +20,9 @@ export class Product {
 
   @Column({ nullable: true })
   description: string;
+  // Texto alternativo de la imagen (SEO y accesibilidad)
+  @Column({ type: 'varchar', nullable: true })
+  altText: string | null;
 
   @Column({ type: 'varchar' })
   category: Category;

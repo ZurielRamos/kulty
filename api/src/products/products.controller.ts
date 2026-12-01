@@ -81,6 +81,12 @@ export class ProductsController {
     return this.productsService.findSimilar(id, limit || 10, offset || 0);
   }
 
+  // Cantidad de productos activos por categoría y por estilo
+  @Get('facets')
+  getFacets() {
+    return this.productsService.getFacets();
+  }
+
   // Opciones de filtro para el frontend
   @Get('filters')
   getFilters() {

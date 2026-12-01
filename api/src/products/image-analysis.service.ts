@@ -6,6 +6,7 @@ import { SettingsService } from '../settings/settings.service';
 interface ImageAnalysis {
   title: string;
   description: string;
+  altText: string;
   category: Category;
   style: Style;
   embeddingText: string;
@@ -31,7 +32,8 @@ ${this.styles.map((s) => `"${s}"`).join(', ')}
 
 Campos requeridos:
 - "title": string, título comercial atractivo en español, máximo 60 caracteres
-- "description": string, descripción para tienda online en español, máximo 200 caracteres
+- "description": string, descripción para tienda online en español de 2 a 3 frases (entre 200 y 350 caracteres): qué muestra la obra, sus colores y sensación, y en qué ambientes queda bien (sala, habitación, oficina, etc.). Tono cercano y natural, sin exagerar ni repetir el título, sin emojis
+- "altText": string, texto alternativo de la imagen en español, máximo 125 caracteres, que describa de forma concreta lo que se ve (motivo, colores, composición). Empieza por "Cuadro decorativo de" y no uses frases como "imagen de"
 - "category": string, SOLO un valor de la lista de CATEGORÍAS PERMITIDAS
 - "style": string, SOLO un valor de la lista de ESTILOS PERMITIDOS
 - "embeddingText": string, texto largo en español para búsqueda semántica que incluya: título, descripción, categoría, estilo, colores predominantes, emociones que evoca, ambientes ideales (sala, oficina, recámara, consultorio, restaurante, etc), y palabras clave que un comprador usaría para buscar este cuadro
@@ -97,6 +99,7 @@ REGLAS:
       result = {
         title: text.match(/"title"\s*:\s*"([^"]+)"/)?.[1] || 'Sin título',
         description: text.match(/"description"\s*:\s*"([^"]+)"/)?.[1] || '',
+        altText: text.match(/"altText"\s*:\s*"([^"]+)"/)?.[1] || '',
         category: text.match(/"category"\s*:\s*"([^"]+)"/)?.[1] || 'abstracto',
         style: text.match(/"style"\s*:\s*"([^"]+)"/)?.[1] || 'realista',
         embeddingText: text.match(/"embeddingText"\s*:\s*"([^"]{20,})"/)?.[1] || '',
@@ -114,6 +117,10 @@ REGLAS:
       result.embeddingText = `${result.title}. ${result.description}. categoría: ${result.category}. estilo: ${result.style}`;
     }
 
+    if (typeof result.altText !== 'string' || !result.altText.trim()) {
+      result.altText = `Cuadro decorativo de ${result.title}`;
+    }
+    result.altText = result.altText.trim().slice(0, 125);
     return result;
   }
 }
