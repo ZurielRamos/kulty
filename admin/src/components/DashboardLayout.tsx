@@ -55,6 +55,19 @@ export function DashboardLayout() {
             </NavLink>
 
             <NavLink
+              to="/searches"
+              title="Búsquedas"
+              className={({ isActive }) =>
+                `w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                  isActive ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-gray-100'
+                }`
+              }
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+              </svg>
+            </NavLink>
+            <NavLink
               to="/store"
               className={({ isActive }) =>
                 `w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${

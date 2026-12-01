@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { config } from '../config';
 import { CATEGORIES } from '../types';
 import { ImageCropper } from '../components/ImageCropper';
@@ -25,6 +26,15 @@ export function ProductsPage() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [batch, setBatch] = useState<any>(null);
   const batchFileRef = useRef<HTMLInputElement>(null);
+  const [missingEmbeddings, setMissingEmbeddings] = useState(0);
+
+  // Productos que no aparecen en la búsqueda por significado
+  useEffect(() => {
+    fetch(`${config.apiUrl}/api/products/search-health`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data && setMissingEmbeddings(data.total))
+      .catch(() => undefined);
+  }, [products.length]);
 
   const fetchProducts = async (category?: string, signal?: AbortSignal) => {
     setLoading(true);
@@ -95,6 +105,17 @@ export function ProductsPage() {
 
   return (
     <div className="space-y-6">
+      {missingEmbeddings > 0 && (
+        <div className="flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-sm">
+          <span>
+            {missingEmbeddings} {missingEmbeddings === 1 ? 'producto no aparece' : 'productos no aparecen'} en la búsqueda
+            por significado.
+          </span>
+          <Link to="/searches" className="font-medium underline underline-offset-2 shrink-0">
+            Revisar
+          </Link>
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-800">Productos</h1>

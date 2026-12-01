@@ -28,6 +28,16 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     ],
   },
   {
+    title: 'Búsqueda',
+    key: 'search',
+    description:
+      'Umbral de relevancia de la búsqueda por significado (distancia coseno: 0 = idéntico). Valores por defecto: 0.4 y 0.08. Revisa la página Búsquedas antes de cambiarlos.',
+    fields: [
+      { key: 'SEARCH_MAX_DISTANCE', label: 'Distancia máxima' },
+      { key: 'SEARCH_DISTANCE_MARGIN', label: 'Margen sobre el mejor resultado' },
+    ],
+  },
+  {
     title: 'Sudomock',
     key: 'sudomock',
     description: 'Generación de mockups',
